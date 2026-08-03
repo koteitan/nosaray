@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { EventFetcher } from "../nostr/EventFetcher";
 import { getReadRelays } from "../nostr/utils";
 import type { WaybackQuery } from "../types/WaybackQuery";
-import { myDataAtom } from "./Profiles";
+import { myDataAtom, myPubkeyAtom } from "./Profiles";
 
 const store = getDefaultStore();
 
@@ -55,12 +55,18 @@ export type PostQuery = {
 
 const postQueryAtom = atom<PostQuery>({ order: "created-at-desc" });
 
+export const showOnlyMineAtom = atom(false);
+
 const postIdsAtom = atom((get) => {
   const posts = Array.from(get(postsAtom).values());
   const query = get(postQueryAtom);
+  const onlyMine = get(showOnlyMineAtom);
+  const myPubkey = get(myPubkeyAtom);
+
+  const filtered = onlyMine && myPubkey !== "" ? posts.filter((p) => p.pubkey === myPubkey) : posts;
 
   const compareFn = comparePostsFn(query.order);
-  return posts.sort(compareFn).map((p) => p.id);
+  return filtered.sort(compareFn).map((p) => p.id);
 });
 
 export const usePost = (id: string) => {

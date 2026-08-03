@@ -1,7 +1,7 @@
 import { LinkIcon } from "@chakra-ui/icons";
-import { Box, Flex, HStack, Text } from "@chakra-ui/react";
-import { useAtomValue } from "jotai";
-import { type PostQuery, usePostIds } from "../states/Posts";
+import { Box, Checkbox, Flex, HStack, Spacer, Text } from "@chakra-ui/react";
+import { useAtom, useAtomValue } from "jotai";
+import { type PostQuery, showOnlyMineAtom, usePostIds } from "../states/Posts";
 import { useOngoingWaybackQuery, waybackQueryInputsAtom } from "../states/WaybackQuery";
 import { WaybackQuery, WaybackQueryInputs } from "../types/WaybackQuery";
 import { useDarkAware } from "../utils/darkmode";
@@ -27,6 +27,7 @@ export const PostTimeline: React.FC<PostTimelineProps> = ({ postQuery }) => {
   const ongoingWaybackQuery = useOngoingWaybackQuery();
   const qin = useAtomValue(waybackQueryInputsAtom);
   const linkIconColor = useDarkAware("gray.500");
+  const [onlyMine, setOnlyMine] = useAtom(showOnlyMineAtom);
 
   const postIds = usePostIds(postQuery);
   const isAsc = postQuery.order === "created-at-asc";
@@ -37,7 +38,7 @@ export const PostTimeline: React.FC<PostTimelineProps> = ({ postQuery }) => {
     <Flex position="relative" w="100%" direction="column" gap={1}>
       {ongoingWaybackQuery && (
         <>
-          <HStack alignItems="baseline" alignSelf="start">
+          <HStack alignItems="baseline" w="100%">
             <Text fontSize="2xl" fontWeight="bold">
               Result
             </Text>
@@ -51,6 +52,10 @@ export const PostTimeline: React.FC<PostTimelineProps> = ({ postQuery }) => {
                 <LinkIcon color={linkIconColor} />
               </CopyToClipboardButton>
             </Box>
+            <Spacer />
+            <Checkbox alignSelf="center" isChecked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)}>
+              自分だけ表示
+            </Checkbox>
           </HStack>
           <Box
             position="fixed"
