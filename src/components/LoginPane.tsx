@@ -20,6 +20,8 @@ import { nip07ExtAtom } from "../states/Nip07Ext";
 import { myPubkeyAtom } from "../states/Profiles";
 import { useDarkAware } from "../utils/darkmode";
 
+const PUBKEY_INPUT_LS_KEY = "nosaray-pubkey-input";
+
 const toHexPubkey = (input: string): string | undefined => {
   const t = input.trim();
   if (/^[0-9a-fA-F]{64}$/.test(t)) return t.toLowerCase();
@@ -39,7 +41,11 @@ export const LoginPane: React.FC = () => {
   const setMyPubkey = useSetAtom(myPubkeyAtom);
   const linkColor = useDarkAware("blue.500");
 
-  const [pubkeyInput, setPubkeyInput] = useState("");
+  const [pubkeyInput, setPubkeyInput] = useState<string>(() => localStorage.getItem(PUBKEY_INPUT_LS_KEY) ?? "");
+  const handlePubkeyInputChange = (v: string) => {
+    setPubkeyInput(v);
+    localStorage.setItem(PUBKEY_INPUT_LS_KEY, v);
+  };
   const parsedPubkey = useMemo(() => toHexPubkey(pubkeyInput), [pubkeyInput]);
   const isInvalid = pubkeyInput.length > 0 && parsedPubkey === undefined;
 
@@ -76,7 +82,7 @@ export const LoginPane: React.FC = () => {
           <Input
             placeholder="npub1... / hex"
             value={pubkeyInput}
-            onChange={(e) => setPubkeyInput(e.target.value)}
+            onChange={(e) => handlePubkeyInputChange(e.target.value)}
             isInvalid={isInvalid}
             w="360px"
           />
